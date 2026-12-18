@@ -128,3 +128,5 @@ h1{line-height:1.15}
  .crumbs{padding:10px 20px 0}
  .checker .btn,form.lead .btn{width:100%;box-sizing:border-box;padding:15px}
 }
+.callbar a{display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;text-align:center}
+@media(max-width:420px){.callbar a{font-size:17px;padding:15px 8px}.callbar .cb-extra{display:none}}
