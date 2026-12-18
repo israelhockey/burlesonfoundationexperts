@@ -1,10 +1,29 @@
-// Lead form: no backend yet. Replace the handler with your form endpoint (CRM, Formspree, or your own API).
+// Lead form: sends each request by email via FormSubmit to info@ (forwarded to the owner's inbox).
+var FORM_ENDPOINT = 'https://formsubmit.co/ajax/info@burlesonfoundationexperts.com';
 document.querySelectorAll('form.lead').forEach(function (f) {
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = f.querySelector('.formmsg');
-    if (msg) { msg.style.display = 'block'; }
-    f.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; });
+    var btn = f.querySelector('button');
+    if (f.querySelector('[name=_honey]') && f.querySelector('[name=_honey]').value) { return; }
+    var data = {};
+    new FormData(f).forEach(function (v, k) { if (k !== '_honey') { data[k] = v; } });
+    data.page = location.pathname;
+    data._subject = 'New foundation lead: ' + (data.name || '') + ' (' + (data.zip || '') + ')';
+    data._template = 'table';
+    data._captcha = 'false';
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { if (!r.ok) { throw new Error('send failed'); } return r.json(); })
+      .then(function () {
+        if (msg) { msg.style.display = 'block'; }
+        f.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; });
+        if (btn) { btn.textContent = 'Request sent'; }
+      })
+      .catch(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'Request my free inspection'; }
+        alert('Sorry, the form could not be sent. Please call us instead.');
+      });
   });
 });
 
