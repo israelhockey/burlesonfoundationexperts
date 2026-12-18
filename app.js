@@ -63,7 +63,7 @@ if (chk) {
       '<div class="meter"><i style="left:calc(' + score + '% - 2px)"></i></div>' +
       '<p>Soil near ' + z.town + ': <b>' + z.soil + '</b>, shrink-swell rated <b>' + lepClass(z.lep) + '</b> (linear extensibility ' + z.lep + '%, about ' + z.clay + '% clay; USDA soil survey).</p>' +
       '<p>' + areaLine + '</p><p>' + advice + '</p>' +
-      '<p><a class="btn" href="tel:+18175550142">Call (817) 555-0142</a> <a class="btn ghost" href="foundation-inspection.html">Book a free inspection</a></p>' +
+      '<p><a class="btn" href="tel:+14697799037">Call (469) 779-9037</a> <a class="btn ghost" href="foundation-inspection.html">Book a free inspection</a></p>' +
       '<p style="font-size:13px;color:#52606D">This is a general estimate from public soil and housing data plus your answers. Soil can change from lot to lot, and only an on-site inspection can confirm foundation movement.</p>';
     out.style.display = 'block';
   });
