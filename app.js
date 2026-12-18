@@ -1,5 +1,5 @@
-// Lead form: sends each request by email via FormSubmit to info@ (forwarded to the owner's inbox).
-var FORM_ENDPOINT = 'https://formsubmit.co/ajax/info@burlesonfoundationexperts.com';
+// Lead form: posts to the owner's Google Apps Script, which logs the lead in a Google Sheet and emails it.
+var FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBmU7CPz_SCz7x6-5CgQJb7eDirKDFG7YolAlUm2JEl94pa9mrTHFGoAwmSBhuV3bg/exec';
 document.querySelectorAll('form.lead').forEach(function (f) {
   f.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -9,16 +9,14 @@ document.querySelectorAll('form.lead').forEach(function (f) {
     var data = {};
     new FormData(f).forEach(function (v, k) { if (k !== '_honey') { data[k] = v; } });
     data.page = location.pathname;
-    data._subject = 'New foundation lead: ' + (data.name || '') + ' (' + (data.zip || '') + ')';
-    data._template = 'table';
-    data._captcha = 'false';
-    if (data.email) { data._replyto = data.email; }
+    data.site = location.hostname;
     if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 20000);
-    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined })
+    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { clearTimeout(timer); if (!r.ok) { throw new Error('send failed'); } return r.json(); })
-      .then(function () {
+      .then(function (res) {
+        if (!res || res.success !== true) { throw new Error('send failed'); }
         if (msg) { msg.style.display = 'block'; }
         f.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; });
         if (btn) { btn.textContent = 'Request sent'; }
