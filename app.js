@@ -37,6 +37,11 @@ var ZIPS = {
   '76058': { town: 'Joshua', soil: 'Crosstell (clay subsoil)', lep: 9.6, clay: 51, pre1990: 32.8, new2010: 28.5, median: 1998 },
   '76031': { town: 'Cleburne (north)', soil: 'Ponder clay', lep: 7.5, clay: 42.5, pre1990: 57.0, new2010: 17.5, median: 1986 },
   '76033': { town: 'Cleburne (south)', soil: 'Ponder clay', lep: 7.5, clay: 42.5, pre1990: 55.0, new2010: 14.6, median: 1987 },
+  '76063': { town: 'Mansfield', soil: 'Houston Black clay', lep: 17, clay: 55, pre1990: 20.3, new2010: 26.6, median: 2004 },
+  '76009': { town: 'Alvarado', soil: 'Heiden clay', lep: 12.2, clay: 50, pre1990: 38.6, new2010: 20.8, median: 1998 },
+  '76084': { town: 'Venus', soil: 'Houston Black clay', lep: 12, clay: 54, pre1990: 17.9, new2010: 48.7, median: 2009 },
+  '76140': { town: 'Everman / Forest Hill', soil: 'Ponder clay', lep: 7.5, clay: 42.5, pre1990: 53.4, new2010: 19.7, median: 1987 },
+  '76134': { town: 'South Fort Worth', soil: 'Sanger clay', lep: 9.1, clay: 48, pre1990: 64.8, new2010: 10.3, median: 1982 },
   '76059': { town: 'Keene', soil: 'Gasil sandy loam', lep: 1.8, clay: 25, pre1990: null, new2010: null, median: null }
 };
 function lepClass(l) { return l < 3 ? 'low' : l < 6 ? 'moderate' : l < 9 ? 'high' : 'very high'; }
