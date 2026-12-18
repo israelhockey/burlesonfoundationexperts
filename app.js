@@ -12,15 +12,19 @@ document.querySelectorAll('form.lead').forEach(function (f) {
     data._subject = 'New foundation lead: ' + (data.name || '') + ' (' + (data.zip || '') + ')';
     data._template = 'table';
     data._captcha = 'false';
+    if (data.email) { data._replyto = data.email; }
     if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
-    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
-      .then(function (r) { if (!r.ok) { throw new Error('send failed'); } return r.json(); })
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 20000);
+    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); if (!r.ok) { throw new Error('send failed'); } return r.json(); })
       .then(function () {
         if (msg) { msg.style.display = 'block'; }
         f.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; });
         if (btn) { btn.textContent = 'Request sent'; }
       })
       .catch(function () {
+        clearTimeout(timer);
         if (btn) { btn.disabled = false; btn.textContent = 'Request my free inspection'; }
         alert('Sorry, the form could not be sent. Please call us instead.');
       });
