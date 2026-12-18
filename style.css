@@ -93,3 +93,38 @@ footer.site li{margin:4px 0}
 .keyfacts h2{font-size:18px;margin:0 0 8px}.keyfacts ul{margin:0;padding-left:20px}.keyfacts li{margin:4px 0}
 .sources{font-size:14px;color:#52606D}.sources a{color:#52606D}.upd{color:#52606D}
 @media (max-width:860px){table.data{display:block;overflow-x:auto;max-width:100%}}
+
+/* ---- Mobile polish ---- */
+h1{line-height:1.15}
+.mb{display:none}
+.swipe{display:none;font-size:12.5px;color:#52606D;margin-top:6px}
+.checker label:has(input[type=checkbox]){display:flex;gap:8px;align-items:flex-start;line-height:1.4;margin:8px 0}
+.checker label input[type=checkbox]{margin-top:3px;flex:0 0 auto}
+.checker label:has(input[type=checkbox])+br{display:none}
+.btn{text-align:center;white-space:nowrap}
+@media(max-width:860px){
+ .dk{display:none}.mb{display:block}
+ .scrollfig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .scrollfig svg{min-width:620px}
+ .swipe{display:block}
+ .topbar .wrap{justify-content:center;text-align:center}
+ .topbar span{display:none}
+ .topbar{font-size:15px}
+ .brand{font-size:17px}
+ .brand small{font-size:11px}
+ header.site .wrap{gap:10px}
+ .hero{padding:30px 0 28px}
+ .hero h1{font-size:30px;text-align:center}
+ .hero p.lead{font-size:17px;text-align:center}
+ .hero .ctas{flex-direction:column;align-items:stretch}
+ .hero .ctas .btn{width:100%;padding:15px 20px;font-size:17px;box-sizing:border-box}
+ .hero ul.checks{max-width:340px;margin:0 auto 6px}
+ .card{padding:20px 18px}
+ body{padding-bottom:58px}
+ .cta-band{text-align:center}
+ .cta-band .btn{width:100%;box-sizing:border-box}
+ .stat b{font-size:30px}
+ section{padding-top:36px;padding-bottom:36px}
+ .crumbs{padding:10px 20px 0}
+ .checker .btn,form.lead .btn{width:100%;box-sizing:border-box;padding:15px}
+}
