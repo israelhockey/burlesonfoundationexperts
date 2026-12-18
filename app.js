@@ -1,0 +1,51 @@
+// Lead form: no backend yet. Replace the handler with your form endpoint (CRM, Formspree, or your own API).
+document.querySelectorAll('form.lead').forEach(function (f) {
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = f.querySelector('.formmsg');
+    if (msg) { msg.style.display = 'block'; }
+    f.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; });
+  });
+});
+
+// Foundation risk checker
+var ZIPS = {
+  '76028': { town: 'Burleson', soil: 'Ponder / Lott clay', lep: 7.5, clay: 42.5, pre1990: 33.2, new2010: 28.5, median: 2002 },
+  '76036': { town: 'Crowley', soil: 'Bolar clay loam', lep: 4.5, clay: 30, pre1990: 25.5, new2010: 39.2, median: 2006 },
+  '76058': { town: 'Joshua', soil: 'Crosstell (clay subsoil)', lep: 9.6, clay: 51, pre1990: 32.8, new2010: 28.5, median: 1998 },
+  '76031': { town: 'Cleburne (north)', soil: 'Ponder clay', lep: 7.5, clay: 42.5, pre1990: 57.0, new2010: 17.5, median: 1986 },
+  '76033': { town: 'Cleburne (south)', soil: 'Ponder clay', lep: 7.5, clay: 42.5, pre1990: 55.0, new2010: 14.6, median: 1987 },
+  '76059': { town: 'Keene', soil: 'Gasil sandy loam', lep: 1.8, clay: 25, pre1990: null, new2010: null, median: null }
+};
+function lepClass(l) { return l < 3 ? 'low' : l < 6 ? 'moderate' : l < 9 ? 'high' : 'very high'; }
+var chk = document.getElementById('checker');
+if (chk) {
+  chk.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var z = ZIPS[chk.zip.value];
+    var age = chk.age.value, type = chk.type.value;
+    var signs = chk.querySelectorAll('input[name=sign]:checked').length;
+    var score = Math.min(40, z.lep * 4.2);                       // soil: up to 40
+    score += { old: 22, mid: 14, new: 8 }[age];                  // home age: up to 22
+    score += type === 'pier' ? 6 : 0;                            // pier and beam settles differently
+    score += chk.trees.checked ? 7 : 0;                          // large trees near the house
+    score += chk.water.checked ? 7 : 0;                          // pooling water or poor drainage
+    score += Math.min(3, signs) * 8;                             // visible warning signs: up to 24
+    score = Math.round(Math.min(100, score));
+    var level = score < 35 ? 'Lower' : score < 60 ? 'Moderate' : 'Elevated';
+    var out = document.getElementById('result');
+    var areaLine = z.pre1990 !== null
+      ? 'In ZIP ' + chk.zip.value + ', the median home was built in ' + z.median + ' and ' + z.pre1990 + '% of homes predate 1990 (U.S. Census, ACS 2024 5-year).'
+      : 'Census home-age data is not published for this ZIP.';
+    var advice = signs > 0
+      ? 'Because you are already seeing warning signs, a free on-site inspection is the sensible next step. Movement is easier and cheaper to fix early.'
+      : (level === 'Elevated' ? 'No visible signs yet, but your soil and home profile put you in a higher-risk group. Watering the foundation evenly in summer and keeping gutters clear helps.' : 'Your profile looks lower-risk. Walk the house twice a year, especially after a dry August, and look for new cracks or sticking doors.');
+    out.innerHTML = '<b style="font-size:20px;color:#12263F">' + level + ' risk: ' + score + '/100</b>' +
+      '<div class="meter"><i style="left:calc(' + score + '% - 2px)"></i></div>' +
+      '<p>Soil near ' + z.town + ': <b>' + z.soil + '</b>, shrink-swell rated <b>' + lepClass(z.lep) + '</b> (linear extensibility ' + z.lep + '%, about ' + z.clay + '% clay; USDA soil survey).</p>' +
+      '<p>' + areaLine + '</p><p>' + advice + '</p>' +
+      '<p><a class="btn" href="tel:+18175550142">Call (817) 555-0142</a> <a class="btn ghost" href="foundation-inspection.html">Book a free inspection</a></p>' +
+      '<p style="font-size:13px;color:#52606D">This is a general estimate from public soil and housing data plus your answers. Soil can change from lot to lot, and only an on-site inspection can confirm foundation movement.</p>';
+    out.style.display = 'block';
+  });
+}
