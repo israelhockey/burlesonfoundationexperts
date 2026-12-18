@@ -22,6 +22,7 @@ document.querySelectorAll('form.lead').forEach(function (f) {
         if (msg) { msg.style.display = 'block'; }
         f.querySelectorAll('input,select,textarea,button').forEach(function (el) { el.disabled = true; });
         if (btn) { btn.textContent = 'Request sent'; }
+        if (window.gtag) { gtag('event', 'generate_lead', { method: 'form', page_path: location.pathname }); }
       })
       .catch(function () {
         clearTimeout(timer);
@@ -72,3 +73,9 @@ if (chk) {
     out.style.display = 'block';
   });
 }
+
+// Track taps on any call button or phone link as a lead event in Google Analytics
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (a && window.gtag) { gtag('event', 'phone_call_click', { link_text: (a.textContent || '').trim().slice(0, 60), page_path: location.pathname }); }
+});
