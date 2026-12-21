@@ -1,4 +1,5 @@
 // Lead form: posts to the owner's Google Apps Script, which logs the lead in a Google Sheet and emails it.
+var LEADS_ENDPOINT = 'https://dcejfylwmcifildldner.supabase.co/functions/v1/lead-intake';
 var FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBmU7CPz_SCz7x6-5CgQJb7eDirKDFG7YolAlUm2JEl94pa9mrTHFGoAwmSBhuV3bg/exec';
 document.querySelectorAll('form.lead').forEach(function (f) {
   f.addEventListener('submit', function (e) {
@@ -13,8 +14,11 @@ document.querySelectorAll('form.lead').forEach(function (f) {
     if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) { ctrl.abort(); } }, 20000);
-    fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { clearTimeout(timer); if (!r.ok) { throw new Error('send failed'); } return r.json(); })
+    var opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined };
+    var ok = function (r) { if (!r.ok) { throw new Error('send failed'); } return r.json().then(function (j) { if (!j || j.success !== true) { throw new Error('send failed'); } return j; }); };
+    // Send to the operations dashboard and the Google Sheet backup; succeed if either one works.
+    Promise.allSettled([fetch(LEADS_ENDPOINT, opts).then(ok), fetch(FORM_ENDPOINT, opts).then(ok)])
+      .then(function (rs) { clearTimeout(timer); if (!rs.some(function (x) { return x.status === 'fulfilled'; })) { throw new Error('send failed'); } return { success: true }; })
       .then(function (res) {
         if (!res || res.success !== true) { throw new Error('send failed'); }
         if (msg) { msg.style.display = 'block'; }
